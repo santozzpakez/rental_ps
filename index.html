@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nabil Rental PS</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <nav class="glass-sidebar">
+            <div class="logo">
+                <img src="logo.jpg" alt="Logo" class="logo-img">
+                <h2 id="app-brand-name">Nabil Rental PS</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard"><i class="fa-solid fa-house"></i> Dashboard</li>
+                <li data-target="save-waktu"><i class="fa-solid fa-users"></i> Data Member</li>
+                <li data-target="makanan"><i class="fa-solid fa-burger"></i> F&B</li>
+                <li data-target="data-lama">
+                    <i class="fa-solid fa-file-import"></i> Input Data Lama
+                </li>
+                <li data-target="laporan">
+                    <i class="fa-solid fa-chart-line"></i> Laporan
+                </li>
+                <li data-target="pengaturan">
+                    <i class="fa-solid fa-gear"></i> Pengaturan
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="glass-content">
+            <!-- Header -->
+            <header>
+                <div class="header-left">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle">Ringkasan aktivitas hari ini.</p>
+                </div>
+            </header>
+
+            <!-- Section: Dashboard -->
+            <section id="dashboard" class="tab-content active">
+                <!-- Monitor PS Aktif dipindahkan ke Dashboard -->
+                <div style="margin-top: 1.5rem;">
+                    <h3>Monitor PS Aktif</h3>
+                    <div id="active-timers-container" class="timers-grid" style="margin-top: 10px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <hr style="margin: 3rem 0; border: 0; border-top: 2px dashed rgba(255, 0, 127, 0.3);">
+
+                <!-- Toggles -->
+                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                    <button id="btn-toggle-guest" class="btn-primary active-glow" style="flex: 1; padding: 1rem; font-size: 1.1rem; border-radius: 8px; transition: all 0.3s;" onclick="toggleDashboardPanel('guest')"><i class="fa-solid fa-user"></i> Rental Guest Baru</button>
+                    <button id="btn-toggle-member" class="btn-primary" style="flex: 1; padding: 1rem; font-size: 1.1rem; border-radius: 8px; background: var(--secondary); transition: all 0.3s;" onclick="toggleDashboardPanel('member')"><i class="fa-solid fa-users"></i> Member Terdaftar</button>
+                </div>
+
+                <!-- Panel Guest -->
+                <div id="panel-guest" style="display: block;">
+                    <div class="glass-card">
+                        <h3>Input Rental Baru (Guest)</h3>
+                        <form id="form-sewa" class="data-form" style="max-width: 600px; margin: 0 auto;">
+                            <div class="form-group">
+                                <label>Pilih Konsol</label>
+                                <select id="sewa-konsol" required>
+                                    <option value="PS3">PS3</option>
+                                    <option value="PS4">PS4</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Pilih Paket Waktu</label>
+                                <select id="sewa-paket" required>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Pelanggan</label>
+                                <input type="text" id="sewa-nama" placeholder="Masukkan nama pelanggan" required>
+                            </div>
+                            
+                            <div class="summary-box">
+                                <p>Total Harga: <span id="sewa-harga-display" class="highlight">Rp 0</span></p>
+                                <p>Total Waktu: <span id="sewa-waktu-display" class="highlight">0 Menit</span></p>
+                            </div>
+
+                            <button type="submit" class="btn-primary w-100">
+                                <i class="fa-solid fa-play"></i> Mulai Rental Guest
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Panel Member -->
+                <div id="panel-member" style="display: none;">
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+                            <h3 style="margin: 0; font-size: 1.1rem;">Daftar Member & Saldo Waktu</h3>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="search-member-dashboard" placeholder="Cari nama member..." style="padding: 0.5rem 0.8rem; width: 180px; font-size: 0.9rem;">
+                                <button class="btn-primary" onclick="openAddMemberModal()" style="padding: 0.5rem 0.8rem; font-size: 0.9rem;"><i class="fa-solid fa-plus"></i> Member Baru</button>
+                            </div>
+                        </div>
+                        
+                        <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nama</th>
+                                        <th>No.HP</th>
+                                        <th>Saldo</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-member-dashboard">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Data Member -->
+            <section id="save-waktu" class="tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3>Daftar Member & Saldo Waktu</h3>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="search-member-page" placeholder="Cari nama member..." style="padding: 0.6rem 1rem; width: 250px;">
+                        <button class="btn-primary" onclick="openAddMemberModal()"><i class="fa-solid fa-plus"></i> Tambah Member Baru</button>
+                    </div>
+                </div>
+                
+                <div class="glass-card">
+                    <div class="table-container">
+                        <table class="glass-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>No.HP</th>
+                                    <th>Saldo</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-member-page">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Makanan & Minuman -->
+            <section id="makanan" class="tab-content">
+                <div class="split-layout">
+                    <div class="left-panel glass-card">
+                        <h3>Input Penjualan F&B</h3>
+                        <form id="form-fnb" class="data-form">
+                            <div class="form-group">
+                                <label>Tanggal</label>
+                                <input type="date" id="fnb-tanggal" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Produk</label>
+                                <input type="text" id="fnb-nama" placeholder="Masukkan nama produk" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Harga Satuan</label>
+                                <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="fnb-harga" placeholder="Contoh: 5000" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Qty</label>
+                                <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="fnb-qty" value="1" required>
+                            </div>
+                            <div class="summary-box">
+                                <p>Total: <span id="fnb-total-display" class="highlight">Rp 0</span></p>
+                            </div>
+                            <button type="submit" class="btn-primary w-100">
+                                <i class="fa-solid fa-cart-plus"></i> Simpan Penjualan
+                            </button>
+                        </form>
+                    </div>
+                    <div class="right-panel">
+                        <h3>Penjualan Hari Ini</h3>
+                        <div class="table-container">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>Waktu</th>
+                                        <th>Produk</th>
+                                        <th>Qty</th>
+                                        <th>Total</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-fnb-today">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Input Data Lama -->
+            <section id="data-lama" class="tab-content">
+                <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+                    <h3>Input Transaksi Lama (Manual)</h3>
+                    <form id="form-data-lama" class="data-form">
+                        <div class="form-group">
+                            <label>Jenis Transaksi</label>
+                            <select id="lama-jenis" required>
+                                <option value="rental">Rental PS</option>
+                                <option value="fnb">Makanan & Minuman</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal</label>
+                            <input type="date" id="lama-tanggal" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Keterangan / Paket</label>
+                            <input type="text" id="lama-keterangan" required placeholder="Contoh: PS3 - 2 Jam atau Indomie">
+                        </div>
+                        <div class="form-group" id="group-lama-konsol">
+                            <label>Jenis Konsol (Khusus Rental)</label>
+                            <select id="lama-konsol">
+                                <option value="PS3">PS3</option>
+                                <option value="PS4">PS4</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Harga</label>
+                            <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="lama-harga" required>
+                        </div>
+                        <button type="submit" class="btn-primary w-100">
+                            <i class="fa-solid fa-save"></i> Simpan Data
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Section: Laporan -->
+            <section id="laporan" class="tab-content">
+                <div class="report-filters glass-card">
+                    <div class="filter-group">
+                        <div class="form-group">
+                            <label>Filter Tanggal Mulai</label>
+                            <input type="date" id="filter-date-start">
+                        </div>
+                        <div class="form-group">
+                            <label>Filter Tanggal Akhir</label>
+                            <input type="date" id="filter-date-end">
+                        </div>
+                        <button class="btn-primary" id="btn-filter-laporan">Terapkan Filter</button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-danger" id="btn-delete-laporan">
+                            <i class="fa-solid fa-trash"></i> Hapus Terpilih
+                        </button>
+                        <button class="btn-success" id="btn-export-excel">
+                            <i class="fa-solid fa-file-excel"></i> Export Excel
+                        </button>
+                        <button class="btn-secondary" id="btn-export-doc" style="background: #2b579a; color: white;">
+                            <i class="fa-solid fa-file-word"></i> Export Word
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rekap Data Laporan -->
+                <div class="dashboard-grid" style="margin-bottom: 1rem; grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-card glass-card">
+                        <div class="stat-info">
+                            <h3>Total Rental (Filter)</h3>
+                            <h2 id="rep-total-rental">Rp 0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-info">
+                            <h3>Total FnB (Filter)</h3>
+                            <h2 id="rep-total-fnb">Rp 0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-info">
+                            <h3>Total Keseluruhan</h3>
+                            <h2 id="rep-total-all">Rp 0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="glass-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;"><input type="checkbox" id="check-all-laporan"></th>
+                                <th>Tanggal & Waktu</th>
+                                <th>Kategori</th>
+                                <th>Keterangan</th>
+                                <th>Harga</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-laporan">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section: Pengaturan -->
+            <section id="pengaturan" class="tab-content">
+                <div class="settings-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    
+                    <!-- Umum -->
+                    <div class="glass-card">
+                        <h3>Pengaturan Umum</h3>
+                        <form id="form-setting-umum">
+                            <div class="form-group">
+                                <label>Nama Rental</label>
+                                <input type="text" id="set-nama-rental">
+                            </div>
+                            <div class="form-group">
+                                <label>Alamat</label>
+                                <input type="text" id="set-alamat">
+                            </div>
+                            <div class="form-group">
+                                <label>Nomor WhatsApp</label>
+                                <input type="text" id="set-wa">
+                            </div>
+                            <button type="submit" class="btn-primary">Simpan Info</button>
+                        </form>
+                    </div>
+
+                    <!-- Buku Panduan -->
+                    <div class="glass-card">
+                        <h3>Buku Panduan</h3>
+                        <p style="margin-bottom: 1rem; color: var(--text-muted);">Unduh petunjuk pemakaian sistem rental ini.</p>
+                        <button id="btn-download-manual" class="btn-success w-100" style="margin-bottom: 1rem; background: #2b579a; color: white; border: none; padding: 0.8rem; border-radius: 8px; cursor: pointer; transition: 0.3s; font-size: 1rem; font-weight: 500;">
+                            <i class="fa-solid fa-file-word"></i> Unduh Petunjuk Pemakaian
+                        </button>
+                    </div>
+
+                    <!-- Backup -->
+                    <div class="glass-card">
+                        <h3>Database & Backup</h3>
+                        <p style="margin-bottom: 1rem; color: var(--text-muted);">Backup lokal database SQLite.</p>
+                        <button id="btn-backup-local" class="btn-secondary w-100" style="margin-bottom: 1rem;">
+                            <i class="fa-solid fa-download"></i> Backup Sekarang (Lokal)
+                        </button>
+                        <button id="btn-restore-local" class="btn-secondary w-100">
+                            <i class="fa-solid fa-upload"></i> Restore dari Backup
+                        </button>
+                        <hr style="margin: 1rem 0; border-color: rgba(255,255,255,0.1);">
+                        <p style="margin-bottom: 1rem; color: var(--text-muted);">Fitur Google Drive Backup (Segera Hadir)</p>
+                        <button class="btn-secondary w-100" disabled style="opacity: 0.5;">
+                            <i class="fa-brands fa-google-drive"></i> Hubungkan Google Drive
+                        </button>
+                    </div>
+
+                    <!-- Kelola Paket PS3 -->
+                    <div class="glass-card">
+                        <h3>Kelola Paket PS3</h3>
+                        <form id="form-paket-ps3" style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                            <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="p3-jam" placeholder="Jam" required style="width: 80px;">
+                            <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="p3-harga" placeholder="Harga" required>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                        <ul id="list-paket-ps3" class="item-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Kelola Paket PS4 -->
+                    <div class="glass-card">
+                        <h3>Kelola Paket PS4</h3>
+                        <form id="form-paket-ps4" style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                            <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="p4-jam" placeholder="Jam" required style="width: 80px;">
+                            <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="p4-harga" placeholder="Harga" required>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                        <ul id="list-paket-ps4" class="item-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Timer Modal -->
+    <div id="edit-timer-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3>Edit Sisa Waktu</h3>
+            <p>Atur manual sisa waktu bermain.</p>
+            <div class="form-group">
+                <label>Sisa Waktu Baru (Menit)</label>
+                <input type="text" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" id="edit-sisa-waktu">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button id="btn-save-edit-timer" class="btn-primary w-100">Simpan</button>
+                <button id="btn-cancel-edit-timer" class="btn-secondary w-100">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <!-- Modal Tambah Waktu (Topup) -->
+    <div id="topup-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3>Beli Paket / Topup Waktu</h3>
+            <p id="topup-desc" style="color:var(--text-muted); margin-bottom:10px;"></p>
+            <div class="form-group">
+                <label>Pilih Konsol</label>
+                <select id="topup-konsol">
+                    <option value="PS3">PS3</option>
+                    <option value="PS4">PS4</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Pilih Paket</label>
+                <select id="topup-paket">
+                    <option value="">-- Pilih Paket --</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn-primary w-100" id="btn-save-topup">Beli & Tambah</button>
+                <button class="btn-secondary w-100" id="btn-cancel-topup">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Member -->
+    <div id="add-member-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3>Daftar Member Baru</h3>
+            <form id="form-member" class="data-form">
+                <div class="form-group">
+                    <label>Nama Member</label>
+                    <input type="text" id="member-nama" placeholder="Masukkan nama (Tanpa spasi)" required>
+                </div>
+                <div class="form-group">
+                    <label>No HP / WA (Opsional)</label>
+                    <input type="text" id="member-hp" placeholder="Contoh: 0812...">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" class="btn-primary w-100"><i class="fa-solid fa-plus"></i> Daftarkan</button>
+                    <button type="button" class="btn-secondary w-100" id="btn-cancel-add-member">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Modal Catatan Struk (Print Custom Prompt) -->
+    <div id="print-note-modal" class="modal-overlay">
+        <div class="modal-content glass-card" style="max-width: 400px;">
+            <h3>Cetak Struk Pembayaran</h3>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">Tambahkan catatan opsional untuk struk ini:</p>
+            <div class="form-group">
+                <label>Catatan Tambahan (Opsional)</label>
+                <input type="text" id="print-additional-note" placeholder="Contoh: Pembayaran Lunas / Lunas dp" style="width: 100%; box-sizing: border-box;">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button id="btn-confirm-print" class="btn-primary w-100"><i class="fa-solid fa-print"></i> Cetak</button>
+                <button id="btn-cancel-print" class="btn-secondary w-100">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
